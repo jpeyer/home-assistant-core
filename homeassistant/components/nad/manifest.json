@@ -2,9 +2,11 @@
   "domain": "nad",
   "name": "NAD",
   "codeowners": [],
+  "config_flow": true,
   "documentation": "https://www.home-assistant.io/integrations/nad",
+  "integration_type": "device",
   "iot_class": "local_polling",
   "loggers": ["nad_receiver"],
   "quality_scale": "legacy",
-  "requirements": ["nad-receiver==0.3.0"]
+  "requirements": ["nad-receiver@git+https://github.com/joopert/nad_receiver.git@gladhorn/serialx_port"]
 }

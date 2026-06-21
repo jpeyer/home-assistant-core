@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "NAD Receiver",
+        "description": "Select the connection type for your NAD receiver.",
+        "data": {
+          "type": "Connection type"
+        }
+      },
+      "rs232": {
+        "title": "NAD Receiver - RS232 / Serial Proxy",
+        "data": {
+          "serial_port": "Serial port",
+          "min_volume": "Minimum volume (dB)",
+          "max_volume": "Maximum volume (dB)",
+          "volume_step": "Volume step"
+        }
+      },
+      "telnet": {
+        "title": "NAD Receiver - Telnet",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "min_volume": "Minimum volume (dB)",
+          "max_volume": "Maximum volume (dB)",
+          "volume_step": "Volume step"
+        }
+      },
+      "tcp": {
+        "title": "NAD Receiver - TCP",
+        "data": {
+          "host": "Host",
+          "min_volume": "Minimum volume (dB)",
+          "max_volume": "Maximum volume (dB)",
+          "volume_step": "Volume step"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect"
+    },
+    "abort": {
+      "already_configured": "NAD receiver is already configured"
+    }
+  }
+}

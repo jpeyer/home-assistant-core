@@ -9,10 +9,14 @@ from homeassistant.components.media_player import (
     MediaPlayerEntityFeature,
     MediaPlayerState,
 )
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT, CONF_TYPE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import (
+    AddConfigEntryEntitiesCallback,
+    AddEntitiesCallback,
+)
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
 DEFAULT_TYPE = "RS232"
@@ -58,6 +62,22 @@ PLATFORM_SCHEMA = MEDIA_PLAYER_PLATFORM_SCHEMA.extend(
 )
 
 
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Set up NAD from a config entry."""
+    config = dict(entry.data)
+    # NAD/NADtcp classes expect CONF_NAME in config; derive it from the entry title
+    if CONF_NAME not in config:
+        config[CONF_NAME] = entry.title
+    if config.get(CONF_TYPE) in ("RS232", "Telnet"):
+        async_add_entities([NAD(config)], True)
+    else:
+        async_add_entities([NADtcp(config)], True)
+
+
 def setup_platform(
     hass: HomeAssistant,
     config: ConfigType,
@@ -83,11 +103,12 @@ class NAD(MediaPlayerEntity):
     _attr_icon = "mdi:speaker-multiple"
     _attr_supported_features = SUPPORT_NAD
 
-    def __init__(self, config):
+    def __init__(self, config) -> None:
         """Initialize the NAD Receiver device."""
         self.config = config
         self._instantiate_nad_receiver()
         self._attr_name = self.config[CONF_NAME]
+        self._attr_unique_id = config.get(CONF_SERIAL_PORT) or config.get(CONF_HOST)
         self._min_volume = config[CONF_MIN_VOLUME]
         self._max_volume = config[CONF_MAX_VOLUME]
         self._source_dict = config[CONF_SOURCE_DICT]
@@ -133,7 +154,7 @@ class NAD(MediaPlayerEntity):
         self._nad_receiver.main_source("=", self._reverse_mapping.get(source))
 
     @property
-    def source_list(self):
+    def source_list(self) -> list[str] | None:
         """List of available input sources."""
         return sorted(self._reverse_mapping)
 
@@ -190,9 +211,10 @@ class NADtcp(MediaPlayerEntity):
 
     _attr_supported_features = SUPPORT_NAD
 
-    def __init__(self, config):
+    def __init__(self, config) -> None:
         """Initialize the amplifier."""
         self._attr_name = config[CONF_NAME]
+        self._attr_unique_id = config[CONF_HOST]
         self._nad_receiver = NADReceiverTCP(config.get(CONF_HOST))
         self._min_vol = (config[CONF_MIN_VOLUME] + 90) * 2  # from dB to nad vol (0-200)
         self._max_vol = (config[CONF_MAX_VOLUME] + 90) * 2  # from dB to nad vol (0-200)
@@ -229,7 +251,7 @@ class NADtcp(MediaPlayerEntity):
         self._nad_receiver.select_source(source)
 
     @property
-    def source_list(self):
+    def source_list(self) -> list[str] | None:
         """List of available input sources."""
         return self._nad_receiver.available_sources()
 
